@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Ontario Rent Increase Checker (1.9% Rule)</title>
+  <meta name="description" content="Free 2027 Ontario rent increase calculator. Check if your landlord's 2027 rent hike notice follows the 1.9% cap and 90-day rule." />
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; display: flex; justify-content: center; }
+    .container { max-width: 480px; width: 100%; }
+    .card { background: #1e293b; border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1px solid #334155; }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; color: #38bdf8; }
+    p.sub { font-size: 0.9rem; color: #94a3b8; margin: 0 0 18px; line-height: 1.4; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #cbd5e1; }
+    input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 14px; }
+    button { width: 100%; padding: 14px; border-radius: 10px; border: none; background: #38bdf8; color: #0f172a; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    button:active { opacity: 0.9; }
+    .result { display: none; margin-top: 18px; padding: 16px; border-radius: 12px; background: #0f172a; border: 1px solid #334155; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; margin-bottom: 10px; }
+    .valid { background: #065f46; color: #6ee7b7; }
+    .invalid { background: #7f1d1d; color: #fca5a5; }
+    .warn { background: #78350f; color: #fcd34d; }
+    .stat { font-size: 1.4rem; font-weight: 800; margin: 6px 0; color: #fff; }
+    .detail { font-size: 0.88rem; color: #cbd5e1; line-height: 1.45; margin: 6px 0; }
+    .ad-slot { background: #1e293b; border: 1px dashed #475569; border-radius: 12px; padding: 14px; text-align: center; color: #64748b; font-size: 0.8rem; margin-bottom: 16px; }
+    .cta-btn { display: block; text-align: center; text-decoration: none; background: #10b981; color: #064e3b; font-weight: 700; padding: 12px; border-radius: 10px; margin-top: 14px; font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- TOP AD SLOT: Paste your ad network script (e.g., Adsterra / Monetag) inside this div -->
+    <div class="ad-slot" id="top-ad">
+      Advertisement Space (Paste Ad Script Here)
+    </div>
+
+    <div class="card">
+      <h1>2027 Ontario Rent Hike Checker</h1>
+      <p class="sub">Ontario's 2027 rent increase guideline is <strong>1.9%</strong>. Check if your landlord's notice is legal in 10 seconds.</p>
+
+      <label for="rent">Current Monthly Rent ($ CAD)</label>
+      <input type="number" id="rent" placeholder="e.g. 2100" min="1" step="any" />
+
+      <label for="proposed">New Rent Landlord Wants ($ CAD) — Optional</label>
+      <input type="number" id="proposed" placeholder="Leave blank if just checking max" min="1" step="any" />
+
+      <label for="built">When was the building/unit first lived in?</label>
+      <select id="built">
+        <option value="before">On or before Nov 15, 2018 (Rent Controlled)</option>
+        <option value="after">After Nov 15, 2018 (New Build / Exempt)</option>
+      </select>
+
+      <label for="noticeDays">Did you get at least 90 days written notice (Form N1/N2)?</label>
+      <select id="noticeDays">
+        <option value="yes">Yes — 90+ days written notice</option>
+        <option value="no">No — less than 90 days or verbal/text</option>
+      </select>
+
+      <label for="months">Has it been 12+ months since move-in or last hike?</label>
+      <select id="months">
+        <option value="yes">Yes — 12 months or more</option>
+        <option value="no">No — less than 12 months</option>
+      </select>
+
+      <button onclick="checkRent()">Check 2027 Legal Limit</button>
+
+      <div class="result" id="resultBox"></div>
+    </div>
+
+    <!-- BOTTOM AD SLOT: Paste a second ad banner script here -->
+    <div class="ad-slot" id="bottom-ad">
+      Advertisement Space (Paste Ad Script Here)
+    </div>
+
+  </div>
+
+  <script>
+    function checkRent() {
+      const rent = parseFloat(document.getElementById('rent').value);
+      const proposed = parseFloat(document.getElementById('proposed').value);
+      const built = document.getElementById('built').value;
+      const noticeDays = document.getElementById('noticeDays').value;
+      const months = document.getElementById('months').value;
+      const box = document.getElementById('resultBox');
+
+      if (!rent || rent <= 0) {
+        alert("Enter your current monthly rent first.");
+        return;
+      }
+
+      const maxIncrease = rent * 0.019;
+      const maxNewRent = rent + maxIncrease;
+      let badgeHTML = '';
+      let msg = '';
+
+      if (noticeDays === 'no' || months === 'no') {
+        badgeHTML = '<span class="badge invalid">LIKELY INVALID NOTICE</span>';
+        msg = 'Under Ontario law, landlords must give at least <strong>90 days written notice</strong> on an official LTB form AND wait <strong>12 full months</strong> since your lease started or your last increase.';
+      } else if (built === 'after') {
+        badgeHTML = '<span class="badge warn">EXEMPT FROM 1.9% CAP</span>';
+        msg = 'Units first occupied after <strong>Nov 15, 2018</strong> are exempt from the 1.9% cap. However, your landlord still must give 90 days written notice (Form N2) and only raise rent once every 12 months.';
+      } else if (!isNaN(proposed) && proposed > maxNewRent + 0.01) {
+        const overcharge = (proposed - maxNewRent).toFixed(2);
+        badgeHTML = '<span class="badge invalid">ABOVE 2027 LEGAL LIMIT</span>';
+        msg = `Your landlord is asking for <strong>$${overcharge}/mo more</strong> than the 2027 1.9% guideline allows (unless they have LTB approval for an Above-Guideline Increase).`;
+      } else {
+        badgeHTML = '<span class="badge valid">WITHIN 2027 GUIDELINE</span>';
+        msg = 'Based on your answers, this matches Ontario\'s 2027 1.9% rule—provided it was served on an official Form N1.';
+      }
+
+      box.style.display = 'block';
+      box.innerHTML = `
+        ${badgeHTML}
+        <div class="stat">Max 2027 Rent: $${maxNewRent.toFixed(2)}/mo</div>
+        <div class="detail">Max legal 1.9% increase: <strong>+$${maxIncrease.toFixed(2)}/mo</strong> (+$${(maxIncrease * 12).toFixed(2)}/year)</div>
+        <div class="detail">${msg}</div>
+        <!-- AFFILIATE LINK SLOT: Replace # with your affiliate/partner link -->
+        <a href="#" class="cta-btn" target="_blank" rel="noopener">Thinking of Moving? Compare Cheap Local Quotes →</a>
+      `;
+    }
+  </script>
+</body>
+</html>
